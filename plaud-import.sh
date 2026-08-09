@@ -22,8 +22,25 @@ fi
 echo "Fetching Plaud recordings from the last $DAYS day(s)..."
 echo ""
 
-# Fetch list, skip header/empty lines, parse each recording line
-plaud recent --days "$DAYS" 2>/dev/null | grep -E '^\s+[0-9a-f]{32}\s+' | while IFS= read -r line; do
+# Fetch list; capture output/exit code separately so we can detect an
+# expired/missing login (plaud CLI exits 2 for AUTH_FAILED) instead of
+# silently producing an empty import.
+status=0
+recent_output=$(plaud recent --days "$DAYS" 2>&1) || status=$?
+if [[ $status -ne 0 ]]; then
+  if [[ $status -eq 2 ]]; then
+    echo "Error: You are not logged in to Plaud. Run 'plaud login' and try again." >&2
+  else
+    echo "Error: 'plaud recent' failed (exit code $status)." >&2
+    echo "$recent_output" >&2
+  fi
+  exit 1
+fi
+
+# Skip header/empty lines, parse each recording line.
+# grep exits 1 when there are simply no recordings in range; don't let that
+# (via pipefail) look like a real error and abort the script early.
+echo "$recent_output" | { grep -E '^\s+[0-9a-f]{32}\s+' || true; } | while IFS= read -r line; do
   # Extract ID (32 hex chars)
   id=$(echo "$line" | grep -oE '[0-9a-f]{32}')
 
