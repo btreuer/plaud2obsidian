@@ -56,8 +56,8 @@ echo "$recent_output" | { grep -E '^\s+[0-9a-f]{32}\s+' || true; } | while IFS= 
   # Strip leading "MM-DD " prefix (e.g. "07-29 ") from title if present
   title=$(echo "$title" | sed 's/^[0-9]\{2\}-[0-9]\{2\} //')
 
-  # Sanitize title for filename: replace / and : with -
-  safe_title=$(echo "$title" | tr '/' '-' | sed 's/  */ /g;s/[[:space:]]*$//')
+  # Sanitize title for filename: strip characters not allowed in filenames
+  safe_title=$(echo "$title" | tr -d '[]#^|*"\\/<>:?' | sed 's/  */ /g;s/[[:space:]]*$//')
 
   filename="${date} ${safe_title}.md"
   filepath="$MEETINGS_DIR/$filename"
