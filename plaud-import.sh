@@ -89,6 +89,9 @@ echo "$recent_output" | { grep -E '^\s+[0-9a-f]{32}\s+' || true; } | while IFS= 
   } > "$filepath"
 
   echo "          → Saved."
+
+  # Extract Teilnehmende, create/link contact notes in 11_Kontakte/
+  python3 "$VAULT_DIR/link-meeting-contacts.py" "$filepath" | sed 's/^/          /'
 done
 
 echo ""

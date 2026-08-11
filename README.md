@@ -38,3 +38,4 @@ plaud me
 - Adds YAML frontmatter: `date`, `source: plaud`, `plaud_id`, `tags: [meeting]`
 - Files that already exist are skipped — the script is idempotent and can be run as often as you like
 - Tasks in the summaries (`- [ ]`) are picked up automatically by the obsidian-tasks plugin
+- Participants (line `Teilnehmende: ...`, comma- or `[bracket]`-separated) are automatically linked via `link-meeting-contacts.py`: known names become `[[wikilinks]]`, new people get a contact note in `11_Kontakte/`, and `_Index.md` is updated. Unidentified `Speaker N` entries are left as-is. Can be run manually against existing notes with `./link-meeting-contacts.py --all`
